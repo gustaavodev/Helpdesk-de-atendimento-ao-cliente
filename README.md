@@ -16,7 +16,9 @@ não meu. O que está aqui é o problema, as decisões e o que quebrou.
 | Infra | Docker, com compose separado para local e produção |
 | Acesso | cookie com JWT e bcrypt |
 | Testes do sistema | 994 funções em pytest e 85 de ponta a ponta em Playwright |
-| Neste repositório | este relato e duas peças isoladas, com 57 testes próprios (41 + 16) |
+| Testes das peças | 75 próprios, incluindo teste de propriedade |
+| Verificação | estilo, tipos no modo estrito e 100% de cobertura, a cada push |
+| Neste repositório | este relato e duas peças isoladas, escritas do zero |
 
 A última linha importa: os 994 testes são do sistema privado. O que roda aqui são
 as duas peças, escritas do zero.
@@ -125,10 +127,17 @@ todas e filtra por pessoa. Dá para restaurar, apagar de vez, e some sozinho em 
 Duas peças isoladas do sistema, escritas do zero, com teste e CI:
 
 **[`fila-por-vez/`](fila-por-vez/)** é a máquina de estado que responde de quem
-é a vez. 41 testes.
+é a vez. 52 testes, e dá para rodar:
+
+```bash
+$ python -m fila_por_vez equipe_respondeu cliente_escreveu
+chamado aberto         esperando a equipe     vez: equipe   na fila ativa
+equipe_respondeu       esperando o cliente    vez: cliente  fora da fila ativa
+cliente_escreveu       esperando a equipe     vez: equipe   na fila ativa
+```
 
 **[`janela-de-idempotencia/`](janela-de-idempotencia/)** é o que impede o mesmo
-pedido, enviado duas vezes em segundos, de virar dois chamados. 16 testes, e a
+pedido, enviado duas vezes em segundos, de virar dois chamados. 23 testes, e a
 janela sai do intervalo medido nos pares reais.
 
 As duas rodam em Python 3.11, 3.12 e 3.13 a cada push, sem dependência além do
@@ -158,6 +167,60 @@ as outras 49 teria sido trabalho em cima do problema errado.
 
 **Trilha de auditoria não é papelada.** Foi ela que achou os 37 chamados invisíveis e
 foi ela que permitiu corrigir os 37 de uma vez.
+
+## Meu papel
+
+Não fui eu que comecei este sistema. Peguei ele já construído, com a lógica de estado
+inconsistente, e o trabalho foi entender o que ele precisava fazer, simplificar o que
+estava embolado e consertar. Daí em diante, as features e as correções foram minhas.
+
+Uma pessoa testava e reportava. Cada problema que ela trouxe, eu resolvi. Os quatro
+incidentes descritos aqui em cima passaram por mim, do diagnóstico ao conserto.
+
+## As restrições
+
+**O sistema já estava em uso.** Não existia a opção de recomeçar: cada mudança entrou
+com a equipe atendendo do outro lado.
+
+**Dado histórico que não podia sumir.** Chamado antigo, mensagem antiga e trilha de
+auditoria tinham que continuar válidos depois de cada mudança de regra.
+
+**Lógica herdada.** Consertar o que já roda é diferente de projetar do zero: você não
+escolhe o ponto de partida, e não pode parar para arrumar a casa.
+
+## O que isto não resolve
+
+**A janela de idempotência não pega corrida de fração de segundo.** Ela cobre o
+intervalo medido em produção, de 10 a 46 segundos, que é duplo toque de gente. Dois
+envios de verdade simultâneos ainda criam dois chamados, e resolver isso direito pede
+uma restrição no banco, não código de aplicação.
+
+**A máquina de estado não conta tempo.** Ela recebe o aviso de que o prazo estourou.
+Quem conta os dias é outra parte, e ela precisa estar certa.
+
+**Encerrar por inatividade é uma aposta.** Quem some por duas semanas e volta reabre o
+chamado, e isso é de propósito. O custo é que a contagem de resolvidos fica otimista.
+
+## O que eu faria diferente
+
+**Poria a trava de duplicata no banco desde o começo.** A janela em código resolve o
+caso real e não resolve a corrida verdadeira. Uma restrição no banco resolveria os
+dois, e teria custado menos do que os pares duplicados que ficaram lá.
+
+**Trataria a trilha de auditoria como parte da regra, não como arquivo morto.** Foi ela
+que achou os 37 chamados invisíveis. Se tivesse sido pensada desde o início para
+responder perguntas, o defeito teria aparecido em dias, não em semanas.
+
+## Segurança e privacidade
+
+Acesso por cookie com JWT, senha guardada com bcrypt, permissão por papel. Toda leitura
+de chamado passa por uma porta só, com a checagem de fila junto: espalhar essa checagem
+por endpoint é o jeito de esquecer dela em um.
+
+**Não existe nada real neste repositório.** Nenhum dado de cliente, nenhum nome, nenhum
+documento, nenhum domínio, nenhum segredo. Os números citados aqui, os 37 chamados, as
+56 mensagens e o intervalo de 10 a 46 segundos, são medidas de produção e não
+identificam ninguém.
 
 ---
 
