@@ -22,7 +22,7 @@ A tela da operação virou só duas listas: todos os ativos, e os que são a sua
 Parece detalhe. É a diferença entre uma fila que a equipe olha e uma fila que a equipe
 aprende a ignorar.
 
-## Três coisas que quebraram em produção
+## Quatro coisas que quebraram em produção
 
 **"O e-mail está lento."**
 Não estava. O teto diário de envio da conta enchia, e do meio do dia em diante nada
@@ -41,6 +41,21 @@ Fui medir antes de consertar. De 56 mensagens duplicadas, cerca de 7 eram o sist
 achando que não tinha ido. Consertei o duplo clique e deixei o resto quieto.
 Medir custou vinte minutos e evitou consertar o que não estava quebrado.
 
+**O mesmo chamado, aberto duas vezes.**
+No celular, um toque duplo no botão de enviar criava dois chamados idênticos.
+Em produção existiam vários pares com o mesmo documento, o mesmo endereço de
+rede e a mesma descrição, separados por 10 a 46 segundos.
+
+O sistema já limitava a quantidade de chamados ativos por pessoa, e era isso
+que fazia todo mundo achar que o caso estava coberto. Não estava: limite de
+quantidade responde "quantos você pode ter abertos", e duplicata responde
+"você acabou de mandar isto duas vezes". Duas perguntas diferentes.
+
+O conserto foi uma janela de 90 segundos por conteúdo do pedido, devolvendo o
+chamado que já existe em vez de criar outro. Do lado de quem enviou, a segunda
+tentativa vira sucesso, que é o certo: a pessoa tocou de novo porque achou que
+a primeira não tinha ido.
+
 ## A lixeira, que virou uma conversa sobre permissão
 
 Descartar chamado ia para uma lixeira compartilhada, e um atendente enxergava o que o
@@ -56,18 +71,24 @@ para local e produção.
 994 funções de teste em pytest e 85 testes de ponta a ponta em Playwright, cobrindo o
 ciclo da vez, a lixeira e as permissões.
 
-## A regra, em código que roda
+## As regras, em código que roda
 
-A peça central desse sistema está em [`fila-por-vez/`](fila-por-vez/): a máquina
-de estado que responde de quem é a vez, escrita do zero e isolada do resto.
-São 41 testes, sem dependência além do pytest, rodando em Python 3.11, 3.12
-e 3.13 a cada push.
+Duas peças isoladas do sistema, escritas do zero, com teste e CI:
+
+**[`fila-por-vez/`](fila-por-vez/)** é a máquina de estado que responde de quem
+é a vez. 41 testes.
+
+**[`janela-de-idempotencia/`](janela-de-idempotencia/)** é o que impede o mesmo
+pedido, enviado duas vezes em segundos, de virar dois chamados. 16 testes, e a
+janela sai do intervalo medido nos pares reais.
+
+As duas rodam em Python 3.11, 3.12 e 3.13 a cada push, sem dependência além do
+pytest.
 
 Os testes levam o nome dos defeitos que aparecem aqui em cima. Os 37 chamados
-invisíveis viraram
-`test_so_a_propria_equipe_tira_o_chamado_da_fila_da_equipe`, e as mensagens
-duplicadas viraram
-`test_cliente_escrevendo_duas_vezes_nao_move_o_chamado_duas_vezes`.
+invisíveis viraram `test_so_a_propria_equipe_tira_o_chamado_da_fila_da_equipe`,
+e a confusão entre limite e duplicata virou
+`test_limite_de_quantidade_nao_impede_duplicata`.
 
 ---
 
