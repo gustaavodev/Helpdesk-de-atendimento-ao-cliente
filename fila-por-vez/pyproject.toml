@@ -1,0 +1,17 @@
+[project]
+name = "fila-por-vez"
+version = "0.1.0"
+description = "Maquina de estado que responde de quem e a vez num atendimento por chamado"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.2"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
