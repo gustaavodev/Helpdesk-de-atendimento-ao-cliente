@@ -10,7 +10,12 @@ from datetime import UTC, datetime, timedelta
 from hypothesis import assume, given
 from hypothesis import strategies as st
 
-from idempotencia import assinatura_do_pedido, duplicata_recente, normalizar_documento
+from idempotencia import (
+    assinatura_do_pedido,
+    duplicata_recente,
+    normalizar_documento,
+    normalizar_texto,
+)
 
 AGORA = datetime(2026, 8, 21, 14, 0, tzinfo=UTC)
 
@@ -48,16 +53,15 @@ def test_pontuacao_no_documento_nao_muda_a_pessoa(sujeira: str) -> None:
     assert assinatura_do_pedido(pedido(documento=pontuado)) == assinatura_do_pedido(pedido())
 
 
-@given(descricao_a=textos, descricao_b=textos)
-def test_descricoes_diferentes_dao_pedidos_diferentes(
-    descricao_a: str, descricao_b: str
-) -> None:
-    a = assinatura_do_pedido(pedido(descricao_a))
-    b = assinatura_do_pedido(pedido(descricao_b))
-    assume(a != b or descricao_a == descricao_b)
-    if descricao_a != descricao_b:
-        assume(True)
-    assert (a == b) == (a == b)
+@given(uma=textos, outra=textos)
+def test_descricoes_que_diferem_de_verdade_dao_pedidos_diferentes(uma: str, outra: str) -> None:
+    """Se as duas continuam diferentes DEPOIS de limpas, sao pedidos distintos.
+
+    A limpeza pode e deve aproximar textos parecidos. O que ela nao pode e
+    juntar dois pedidos que continuam diferentes depois de limpos.
+    """
+    assume(normalizar_texto(uma) != normalizar_texto(outra))
+    assert assinatura_do_pedido(pedido(uma)) != assinatura_do_pedido(pedido(outra))
 
 
 @given(idade_seg=st.integers(min_value=91, max_value=60 * 60 * 24 * 365))
