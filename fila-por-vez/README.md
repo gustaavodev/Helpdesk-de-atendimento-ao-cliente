@@ -60,8 +60,8 @@ from fila_por_vez import Estado, Evento, aplicar, esta_na_fila_ativa
 estado = Estado.AGUARDANDO_EQUIPE
 estado = aplicar(estado, Evento.EQUIPE_RESPONDEU)
 
-estado is Estado.AGUARDANDO_CLIENTE   # True
-esta_na_fila_ativa(estado)            # False, saiu da fila da equipe
+estado is Estado.AGUARDANDO_CLIENTE  # True
+esta_na_fila_ativa(estado)  # False, saiu da fila da equipe
 ```
 
 O prazo devolve o evento, não aplica sozinho. Quem move o chamado é a máquina,

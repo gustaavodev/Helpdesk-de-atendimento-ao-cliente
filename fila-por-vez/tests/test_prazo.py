@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
@@ -10,7 +10,7 @@ from fila_por_vez import (
     evento_do_prazo,
 )
 
-AGORA = datetime(2026, 8, 21, 12, 0, tzinfo=timezone.utc)
+AGORA = datetime(2026, 8, 21, 12, 0, tzinfo=UTC)
 
 
 def dias(n: float) -> datetime:
@@ -54,7 +54,8 @@ def test_cliente_respondendo_devolve_o_chamado_e_para_o_relogio():
 
 
 def test_data_sem_fuso_e_recusada_na_entrada():
-    sem_fuso = datetime(2026, 8, 1, 12, 0)
+    # sem fuso DE PROPOSITO: e exatamente o que a funcao tem que recusar
+    sem_fuso = datetime(2026, 8, 1, 12, 0)  # noqa: DTZ001
     with pytest.raises(ValueError, match="fuso"):
         deve_encerrar_por_prazo(Estado.AGUARDANDO_CLIENTE, sem_fuso, AGORA)
 
