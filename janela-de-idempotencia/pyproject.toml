@@ -1,0 +1,17 @@
+[project]
+name = "janela-de-idempotencia"
+version = "0.1.0"
+description = "Impede que o mesmo pedido, enviado duas vezes, vire dois registros"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.2"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
