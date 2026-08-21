@@ -55,3 +55,20 @@ para local e produção.
 
 994 funções de teste em pytest e 85 testes de ponta a ponta em Playwright, cobrindo o
 ciclo da vez, a lixeira e as permissões.
+
+## A regra, em código que roda
+
+A peça central desse sistema está em [`fila-por-vez/`](fila-por-vez/): a máquina
+de estado que responde de quem é a vez, escrita do zero e isolada do resto.
+São 41 testes, sem dependência além do pytest, rodando em Python 3.11, 3.12
+e 3.13 a cada push.
+
+Os testes levam o nome dos defeitos que aparecem aqui em cima. Os 37 chamados
+invisíveis viraram
+`test_so_a_propria_equipe_tira_o_chamado_da_fila_da_equipe`, e as mensagens
+duplicadas viraram
+`test_cliente_escrevendo_duas_vezes_nao_move_o_chamado_duas_vezes`.
+
+---
+
+Sem licença de uso. Todos os direitos reservados.
