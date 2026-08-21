@@ -8,17 +8,17 @@ on:
 jobs:
   pytest:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: fila-por-vez
     strategy:
       fail-fast: false
       matrix:
         python: ["3.11", "3.12", "3.13"]
+        peca: [fila-por-vez, janela-de-idempotencia]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
       - run: pip install -e ".[dev]"
+        working-directory: ${{ matrix.peca }}
       - run: pytest -q
+        working-directory: ${{ matrix.peca }}
