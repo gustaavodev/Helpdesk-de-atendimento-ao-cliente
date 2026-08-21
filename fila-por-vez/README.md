@@ -75,14 +75,36 @@ if evento:
     estado = aplicar(estado, evento)
 ```
 
-## Rodando
+## Rodando na mão
+
+Dá para ver a fila mudar de mão sem abrir o código:
+
+```bash
+$ python -m fila_por_vez equipe_respondeu cliente_escreveu
+chamado aberto         esperando a equipe     vez: equipe   na fila ativa
+equipe_respondeu       esperando o cliente    vez: cliente  fora da fila ativa
+cliente_escreveu       esperando a equipe     vez: equipe   na fila ativa
+```
+
+E dá para ver a máquina recusando, que é o ponto:
+
+```bash
+$ python -m fila_por_vez prazo_estourou
+prazo_estourou         recusado: nao da para aplicar prazo_estourou em aguardando_equipe
+```
+
+## Testes
 
 ```bash
 $ pip install -e ".[dev]"
-$ pytest -q
-.........................................                                [100%]
-41 passed in 0.10s
+$ pytest -q --cov=src
+52 passed
+TOTAL 54 0 100%
 ```
+
+52 testes, sendo 5 de propriedade: em vez de eu listar os casos, o computador gera
+sequências de eventos e tenta quebrar a regra. Um deles generaliza o bug dos 37
+chamados invisíveis para qualquer sequência possível.
 
 Sem dependência nenhuma além do pytest, e sem banco: a regra não toca em
 disco, então roda em um décimo de segundo e dá para rodar a cada tecla.
