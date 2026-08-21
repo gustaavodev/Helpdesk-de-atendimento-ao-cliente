@@ -5,16 +5,16 @@ chamado foi aberto", e sim "esse chamado esta parado esperando a gente, ou
 esperando o cliente". Todo o resto sai dai.
 """
 
-from enum import Enum
+from enum import StrEnum
 
 
-class Estado(str, Enum):
+class Estado(StrEnum):
     AGUARDANDO_EQUIPE = "aguardando_equipe"
     AGUARDANDO_CLIENTE = "aguardando_cliente"
     ENCERRADO = "encerrado"
 
 
-class Evento(str, Enum):
+class Evento(StrEnum):
     CLIENTE_ESCREVEU = "cliente_escreveu"
     EQUIPE_RESPONDEU = "equipe_respondeu"
     EQUIPE_ENCERROU = "equipe_encerrou"

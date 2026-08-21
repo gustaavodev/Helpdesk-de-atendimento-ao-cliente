@@ -3,7 +3,7 @@ mesmo documento, mesmo endereco de rede e a mesma descricao. A janela nasce
 desse intervalo medido, nao de um numero escolhido no chute.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -13,7 +13,7 @@ from idempotencia import (
     duplicata_recente,
 )
 
-AGORA = datetime(2026, 8, 21, 14, 0, tzinfo=timezone.utc)
+AGORA = datetime(2026, 8, 21, 14, 0, tzinfo=UTC)
 
 
 def pedido(documento="12345678909", descricao="Nao consigo acessar", formulario=1, email=None):
@@ -26,7 +26,11 @@ def pedido(documento="12345678909", descricao="Nao consigo acessar", formulario=
 
 
 def aberto(segundos_atras, **campos):
-    return {**pedido(**campos), "id": segundos_atras, "criado_em": AGORA - timedelta(seconds=segundos_atras)}
+    return {
+        **pedido(**campos),
+        "id": segundos_atras,
+        "criado_em": AGORA - timedelta(seconds=segundos_atras),
+    }
 
 
 # --- os pares reais -------------------------------------------------------
@@ -54,10 +58,8 @@ def test_na_borda_exata_da_janela_ainda_e_duplicata():
 
 
 def test_limite_de_quantidade_nao_impede_duplicata():
-    quatro_assuntos_diferentes = [
-        aberto(600, descricao=f"assunto {i}") for i in range(4)
-    ]
-    abertos = quatro_assuntos_diferentes + [aberto(12)]
+    quatro_assuntos_diferentes = [aberto(600, descricao=f"assunto {i}") for i in range(4)]
+    abertos = [*quatro_assuntos_diferentes, aberto(12)]
     assert len(abertos) == 5
     assert duplicata_recente(pedido(), abertos, AGORA) is not None
 
@@ -117,3 +119,14 @@ def test_sem_documento_e_sem_email_o_pedido_e_recusado():
 def test_havendo_dois_iguais_na_janela_devolve_o_primeiro():
     achado = duplicata_recente(pedido(), [aberto(20), aberto(40)], AGORA)
     assert achado["id"] == 40
+
+
+def test_chamado_aberto_sem_data_de_criacao_e_recusado():
+    """A guarda existe porque data faltando quebraria dentro do laco.
+
+    Sem ela o erro apareceria como falha de tipo no meio da comparacao, longe
+    da causa, e num job que roda sozinho.
+    """
+    sem_data = {**pedido(), "id": 1}
+    with pytest.raises(PedidoIncompleto):
+        duplicata_recente(pedido(), [sem_data], AGORA)

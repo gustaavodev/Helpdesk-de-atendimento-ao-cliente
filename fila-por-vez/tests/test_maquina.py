@@ -20,11 +20,15 @@ from fila_por_vez import (
 
 
 def test_cliente_escreve_e_a_bola_passa_para_a_equipe():
-    assert aplicar(Estado.AGUARDANDO_CLIENTE, Evento.CLIENTE_ESCREVEU) is Estado.AGUARDANDO_EQUIPE
+    assert (
+        aplicar(Estado.AGUARDANDO_CLIENTE, Evento.CLIENTE_ESCREVEU) is Estado.AGUARDANDO_EQUIPE
+    )
 
 
 def test_equipe_responde_e_a_bola_volta_para_o_cliente():
-    assert aplicar(Estado.AGUARDANDO_EQUIPE, Evento.EQUIPE_RESPONDEU) is Estado.AGUARDANDO_CLIENTE
+    assert (
+        aplicar(Estado.AGUARDANDO_EQUIPE, Evento.EQUIPE_RESPONDEU) is Estado.AGUARDANDO_CLIENTE
+    )
 
 
 def test_chamado_que_espera_o_cliente_sai_da_fila_ativa():
