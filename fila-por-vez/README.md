@@ -60,11 +60,14 @@ if evento:
 ## Rodando
 
 ```bash
-pip install -e ".[dev]"
-pytest -q
+$ pip install -e ".[dev]"
+$ pytest -q
+.........................................                                [100%]
+41 passed in 0.10s
 ```
 
-41 testes, sem dependência nenhuma além do pytest.
+Sem dependência nenhuma além do pytest, e sem banco: a regra não toca em
+disco, então roda em um décimo de segundo e dá para rodar a cada tecla.
 
 ## Sobre os nomes dos testes
 
