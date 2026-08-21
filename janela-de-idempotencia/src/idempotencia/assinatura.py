@@ -28,11 +28,16 @@ def normalizar_texto(valor: object) -> str:
 
     O mesmo texto colado de novo costuma voltar com um espaco a mais no fim,
     e espaco a mais nao pode fazer o pedido parecer diferente.
+
+    Usa casefold e nao lower. A diferenca aparece em letra que muda de tamanho
+    ao virar maiuscula: o s agudo do alemao vira SS, e lower nao desfaz isso,
+    entao o mesmo texto viraria dois pedidos diferentes. Quem achou foi o teste
+    de propriedade, nao eu.
     """
     texto = valor if isinstance(valor, str) else ""
     sem_acento = unicodedata.normalize("NFKD", texto)
     sem_acento = "".join(c for c in sem_acento if not unicodedata.combining(c))
-    return " ".join(sem_acento.lower().split())
+    return " ".join(sem_acento.casefold().split())
 
 
 def assinatura_do_pedido(pedido: Pedido) -> tuple[str, str, object]:
