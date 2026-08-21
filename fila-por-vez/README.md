@@ -24,6 +24,24 @@ zero, sem nada de lá, para deixar a regra à vista.
 | cliente escreve num chamado encerrado | reabre |
 | qualquer outro par | levanta `TransicaoInvalida` |
 
+```mermaid
+stateDiagram-v2
+    state "esperando a equipe" as Equipe
+    state "esperando o cliente" as Cliente
+    state "encerrado" as Fim
+
+    [*] --> Equipe: chamado aberto
+    Equipe --> Cliente: equipe responde
+    Cliente --> Equipe: cliente escreve
+    Equipe --> Fim: equipe encerra
+    Cliente --> Fim: equipe encerra
+    Cliente --> Fim: prazo estoura
+    Fim --> Equipe: cliente escreve de novo
+```
+
+Qualquer par que não esteja no desenho levanta `TransicaoInvalida`. Repare no que
+não existe: seta de prazo saindo de "esperando a equipe".
+
 Duas dessas linhas existem por causa de defeito real:
 
 **O prazo não corre contra quem não está devendo.** Encerrar um chamado que a
