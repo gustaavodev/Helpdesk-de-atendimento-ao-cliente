@@ -12,11 +12,11 @@ não meu. O que está aqui é o problema, as decisões e o que quebrou.
 | Situação | em produção, usado todo dia por uma equipe |
 | Backend | FastAPI, SQLAlchemy async, Alembic com 42 migrações |
 | Banco | PostgreSQL |
-| Frente | Alpine.js servida por nginx |
+| Frontend | Alpine.js servida por nginx |
 | Infra | Docker, com compose separado para local e produção |
 | Acesso | cookie com JWT e bcrypt |
 | Testes do sistema | 994 funções em pytest e 85 de ponta a ponta em Playwright |
-| Neste repositório | este relato e duas peças isoladas, com 57 testes próprios |
+| Neste repositório | este relato e duas peças isoladas, com 57 testes próprios (41 + 16) |
 
 A última linha importa: os 994 testes são do sistema privado. O que roda aqui são
 as duas peças, escritas do zero.
