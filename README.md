@@ -2,8 +2,45 @@
 
 Sistema de atendimento por chamado, em produção, usado todo dia por uma equipe.
 
-Este repositório é um relato. O código é privado, porque o sistema é de um cliente.
-O que está aqui é o problema, as decisões e o que quebrou.
+Este repositório é um relato. O código do sistema é privado porque é do cliente,
+não meu. O que está aqui é o problema, as decisões e o que quebrou.
+
+## Em uma olhada
+
+| | |
+|---|---|
+| Situação | em produção, usado todo dia por uma equipe |
+| Backend | FastAPI, SQLAlchemy async, Alembic com 42 migrações |
+| Banco | PostgreSQL |
+| Frente | Alpine.js servida por nginx |
+| Infra | Docker, com compose separado para local e produção |
+| Acesso | cookie com JWT e bcrypt |
+| Testes do sistema | 994 funções em pytest e 85 de ponta a ponta em Playwright |
+| Neste repositório | este relato e duas peças isoladas, com 57 testes próprios |
+
+A última linha importa: os 994 testes são do sistema privado. O que roda aqui são
+as duas peças, escritas do zero.
+
+## Como as peças se ligam
+
+```mermaid
+flowchart TB
+    C["cliente"] -->|formulário público| N["nginx"]
+    C -->|responde por e-mail| I["caixa de entrada, lida por IMAP"]
+    N --> A["FastAPI"]
+    I --> A
+    A --> P[("PostgreSQL")]
+    A --> O["fila de saída de e-mail"]
+    O -->|trava, teto diário e retry| S["SMTP"]
+    J["jobs agendados"] --> A
+    A --> T["trilha de auditoria"]
+```
+
+O que separa isso de um cadastro comum são **duas portas de entrada**. Um chamado
+nasce do formulário público ou de um e-mail que a pessoa respondeu, e os dois
+precisam cair no mesmo chamado, com a mesma regra de vez. É de onde vem quase toda
+a complicação real do sistema, inclusive a de segurança: e-mail que chega tem que
+provar de quem é.
 
 ## O que ele faz
 
@@ -21,6 +58,27 @@ A tela da operação virou só duas listas: todos os ativos, e os que são a sua
 
 Parece detalhe. É a diferença entre uma fila que a equipe olha e uma fila que a equipe
 aprende a ignorar.
+
+```mermaid
+stateDiagram-v2
+    state "esperando a equipe" as Equipe
+    state "esperando o cliente" as Cliente
+    state "encerrado" as Fim
+
+    [*] --> Equipe: chamado aberto
+    Equipe --> Cliente: equipe responde
+    Cliente --> Equipe: cliente escreve
+    Equipe --> Fim: equipe encerra
+    Cliente --> Fim: equipe encerra
+    Cliente --> Fim: prazo estoura
+    Fim --> Equipe: cliente escreve de novo
+
+    note right of Equipe
+        O prazo não encerra daqui.
+        Se a equipe está devendo resposta,
+        o relógio não corre contra o cliente.
+    end note
+```
 
 ## Quatro coisas que quebraram em produção
 
@@ -62,15 +120,6 @@ Descartar chamado ia para uma lixeira compartilhada, e um atendente enxergava o 
 outro tinha descartado. Virou lixeira por pessoa: cada um vê a sua, o administrador vê
 todas e filtra por pessoa. Dá para restaurar, apagar de vez, e some sozinho em 30 dias.
 
-## Como está feito
-
-FastAPI, SQLAlchemy async, Alembic com 42 migrações, Postgres. Autenticação por cookie
-com JWT e bcrypt. Frente em Alpine.js servida por nginx. Docker, com compose separado
-para local e produção.
-
-994 funções de teste em pytest e 85 testes de ponta a ponta em Playwright, cobrindo o
-ciclo da vez, a lixeira e as permissões.
-
 ## As regras, em código que roda
 
 Duas peças isoladas do sistema, escritas do zero, com teste e CI:
@@ -89,6 +138,26 @@ Os testes levam o nome dos defeitos que aparecem aqui em cima. Os 37 chamados
 invisíveis viraram `test_so_a_propria_equipe_tira_o_chamado_da_fila_da_equipe`,
 e a confusão entre limite e duplicata virou
 `test_limite_de_quantidade_nao_impede_duplicata`.
+
+## O que ficou
+
+**Sintoma não é causa.** "O e-mail está lento" era o teto diário de envio cheio, e
+não tinha nada a ver com o servidor de e-mail.
+
+**Estado precisa dizer quem deve agir.** Fila por data de abertura não responde a
+pergunta que a equipe faz toda hora.
+
+**Bug que engole trabalho é pior que bug que dá erro.** Erro na tela alguém reporta.
+Chamado que some, não: ele só para de ser trabalhado.
+
+**Limite de quantidade não é idempotência.** São perguntas diferentes, e confundir as
+duas manteve um defeito vivo mesmo com o limite funcionando.
+
+**Medir antes de consertar.** De 56 mensagens duplicadas, 7 eram o sistema. Consertar
+as outras 49 teria sido trabalho em cima do problema errado.
+
+**Trilha de auditoria não é papelada.** Foi ela que achou os 37 chamados invisíveis e
+foi ela que permitiu corrigir os 37 de uma vez.
 
 ---
 
